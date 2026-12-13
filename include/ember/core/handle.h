@@ -15,6 +15,8 @@ namespace ember
 		static constexpr u32 MAX_INDEX = (1u << INDEX_BITS) - 1;
 		static constexpr u32 MAX_GENERATION = (1u << GENERATION_BITS) - 1;
 
+		Handle() = default;
+
 		Handle(u32 index, u32 generation)
 		{
 			EMBER_ASSERT(index <= MAX_INDEX);
@@ -42,6 +44,8 @@ namespace ember
 		{
 			return !is_null();
 		}
+
+		constexpr bool operator==(const Handle&) const = default;
 
 	private:
 		u32 bits = 0;
