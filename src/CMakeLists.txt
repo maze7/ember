@@ -1,4 +1,10 @@
+# Core is built up by the folders below. Each one adds its own headers and
+# sources to the module from its own CMakeLists.txt.
+ember_add_module(Core)
+
 add_subdirectory(core)
+add_subdirectory(memory)
+add_subdirectory(containers)
 
 # Optional modules get added here behind their EMBER_ENABLE_* option once
 # their directories exist.

@@ -13,12 +13,51 @@ function(ember_apply_warnings target)
     COMPILE_WARNING_AS_ERROR ${EMBER_WARNINGS_AS_ERRORS})
 endfunction()
 
+# Adds files to a module that already exists. Any directory can call this, so
+# one module can be built up by several subdirectories, each listing its own
+# files in its own CMakeLists.txt.
+#
+# Usage:
+#   ember_module_sources(Core
+#     HEADERS        ember/memory/allocator.h
+#     SOURCES        allocator.cpp)
+function(ember_module_sources name)
+  cmake_parse_arguments(PARSE_ARGV 1 arg
+    ""
+    ""
+    "HEADERS;SOURCES"
+  )
+
+  string(TOLOWER "${name}" lower_name)
+  set(target ember_${lower_name})
+
+  # Public headers live in one include/ tree at the repo root, not beside the
+  # module's sources. Anchoring on Ember_SOURCE_DIR keeps this working no
+  # matter which subdirectory calls us, and lets callers list headers exactly
+  # as a game would #include them. Sources are relative to the directory
+  # that calls us.
+  list(TRANSFORM arg_HEADERS PREPEND "${Ember_SOURCE_DIR}/include/")
+
+  target_sources(${target}
+    PRIVATE
+      ${arg_SOURCES}
+    PUBLIC
+      FILE_SET HEADERS
+      BASE_DIRS "${Ember_SOURCE_DIR}/include"
+      FILES ${arg_HEADERS}
+  )
+endfunction()
+
 # Usage:
 #   ember_add_module(Graphics
-#     HEADERS        include/ember/graphics/renderer.h
-#     SOURCES        src/renderer.cpp
+#     HEADERS        ember/graphics/renderer.h
+#     SOURCES        renderer.cpp
 #     PUBLIC_DEPS    Ember::Core
 #     PRIVATE_DEPS   Vulkan::Vulkan)
+#
+# HEADERS and SOURCES can be left out. A module spread over several
+# directories is created once without them, and each directory then adds its
+# own files with ember_module_sources().
 function(ember_add_module name)
   cmake_parse_arguments(PARSE_ARGV 1 arg
     ""
@@ -37,19 +76,9 @@ function(ember_add_module name)
   # configure error instead of a confusing linker failure.
   add_library(Ember::${name} ALIAS ${target})
 
-  # Public headers live in one include/ tree at the repo root, not beside the
-  # module's sources. Anchoring on Ember_SOURCE_DIR keeps this working no
-  # matter which subdirectory calls us, and lets callers list headers exactly
-  # as a game would #include them.
-  list(TRANSFORM arg_HEADERS PREPEND "${Ember_SOURCE_DIR}/include/")
-
-  target_sources(${target}
-    PRIVATE
-      ${arg_SOURCES}
-    PUBLIC
-      FILE_SET HEADERS
-      BASE_DIRS "${Ember_SOURCE_DIR}/include"
-      FILES ${arg_HEADERS}
+  ember_module_sources(${name}
+    HEADERS ${arg_HEADERS}
+    SOURCES ${arg_SOURCES}
   )
 
   # Requesting the standard as a PUBLIC feature means anything that includes
