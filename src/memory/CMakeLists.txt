@@ -2,4 +2,8 @@ ember_module_sources(Core
   HEADERS
     ember/memory/alignment.h
     ember/memory/allocator.h
+    ember/memory/virtual_memory.h
+  SOURCES
+  	memory.cpp
+	  virtual_memory_posix.cpp
 )
