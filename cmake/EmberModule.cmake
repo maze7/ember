@@ -38,9 +38,22 @@ function(ember_module_sources name)
   # that calls us.
   list(TRANSFORM arg_HEADERS PREPEND "${Ember_SOURCE_DIR}/include/")
 
+  # target_sources() resolves a plain relative path against the calling
+  # directory, but leaves one that starts with a generator expression alone,
+  # and that is then looked up beside the target instead. We anchor those
+  # here. The BOOL test keeps an expression that evaluates to nothing from
+  # turning into the bare directory.
+  set(sources "")
+  foreach(source IN LISTS arg_SOURCES)
+    if (source MATCHES "^\\$<")
+      set(source "$<$<BOOL:${source}>:${CMAKE_CURRENT_SOURCE_DIR}/${source}>")
+    endif()
+    list(APPEND sources "${source}")
+  endforeach()
+
   target_sources(${target}
     PRIVATE
-      ${arg_SOURCES}
+      ${sources}
     PUBLIC
       FILE_SET HEADERS
       BASE_DIRS "${Ember_SOURCE_DIR}/include"

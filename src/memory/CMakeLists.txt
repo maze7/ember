@@ -5,5 +5,6 @@ ember_module_sources(Core
     ember/memory/virtual_memory.h
   SOURCES
   	memory.cpp
-	  virtual_memory_posix.cpp
+	  $<$<PLATFORM_ID:Linux,Darwin>:virtual_memory_posix.cpp>
+		$<$<PLATFORM_ID:Windows>:virtual_memory_win32.cpp>
 )
