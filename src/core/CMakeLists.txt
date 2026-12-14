@@ -7,6 +7,7 @@ ember_module_sources(Core
     ember/core/version.h
   SOURCES
     version.cpp
+    assert.cpp
 )
 
 # Scoped to the one file that reads it, so bumping the version recompiles a
