@@ -9,6 +9,10 @@ project(Ember
 # compiles on one toolchain is much less likely to break on another.
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# We do not use C++20 modules. Scanning for them slows the build and adds
+# GCC-only flags to compile_commands.json that clangd rejects.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(EmberModule)
 
@@ -20,12 +24,13 @@ option(EMBER_ENABLE_AUDIO "Build the audio module" ON)
 # so the game's build never pays for our tests, samples or strictness.
 option(EMBER_BUILD_TESTS "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
 option(EMBER_BUILD_SAMPLES "Build sample apps" ${PROJECT_IS_TOP_LEVEL})
-option(EMBER_WARNINGS_AS_ERRORS "Treat warnings as errors" ${PROJECT_IS_TOP_LEVEL})
+option(EMBER_WARNINGS_AS_ERRORS "Treat warnings as errors"
+	${PROJECT_IS_TOP_LEVEL})
 
 add_subdirectory(src)
 
 if (EMBER_BUILD_SAMPLES)
-  add_subdirectory(samples)
+  # add_subdirectory(samples)
 endif()
 
 if (EMBER_BUILD_TESTS)

@@ -1,0 +1,12 @@
+CompileFlags:
+  CompilationDatabase: build/debug
+Diagnostics:
+  ClangTidy:
+    Add:
+      - modernize-use-nullptr
+      - modernize-use-override
+      - performance-*
+      - bugprone-*
+    Remove:
+      - bugprone-not-null-terminated-result
+      - bugprone-easily-swappable-parameters
