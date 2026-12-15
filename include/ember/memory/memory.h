@@ -10,15 +10,22 @@ namespace ember
 		u64 heap_capacity = 0;
 
 		// Backing capacity for the block allocator, rounded up to whole blocks.
-		u64 block_bytes = 0;
+		u64 block_capacity = 0;
 
-		// Total number of bytes reserved for debug memory
-		u64 debug_bytes = 0;
+		// Size of the blocks the block allocator will distribute.
+		u64 block_size = 0;
+
+		// Total capacity reserved for fiber stacks
+		u64 fiber_stack_capacity = 0;
+
+		// Total number of bytes reserved for development memory. Zero in shipping builds.
+		u64 development_capacity = 0;
 	};
 
+	// Initializes the memory system, reserves all application address ranges up-front and carves
+	// between the TLSF heap, BlockAllocator and Fiber stacks. Should only be called once.
 	bool memory_initialize(const MemoryConfig& config = {});
-	void memory_shutdown();
 
-	bool memory_initialize_thread();
-	void memory_shutdown_thread();
+	// Shuts down the memory system, relinquishing all reserved address ranges for the application.
+	void memory_shutdown();
 }
