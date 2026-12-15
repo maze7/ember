@@ -1,5 +1,3 @@
-# Core is built up by the folders below. Each one adds its own headers and
-# sources to the module from its own CMakeLists.txt.
 ember_add_module(Core)
 
 add_subdirectory(core)
