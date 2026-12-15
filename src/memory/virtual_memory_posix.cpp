@@ -1,8 +1,10 @@
-#include <ember/memory/alignment.h>
-#include <ember/memory/virtual_memory.h>
+#if defined(__unix__) || defined(__APPLE__)
 
-#include <sys/mman.h>
-#include <unistd.h>
+	#include <ember/memory/alignment.h>
+	#include <ember/memory/virtual_memory.h>
+
+	#include <sys/mman.h>
+	#include <unistd.h>
 
 namespace ember::virtual_memory
 {
@@ -47,11 +49,11 @@ namespace ember::virtual_memory
 
 		// Discarding backing pages does not remove access to the addresses.
 		// We protect the range as well so stale pointers fault until it is committed again.
-#if defined(__APPLE__)
+	#if defined(__APPLE__)
 		const bool advised = madvise(address, size, MADV_FREE) == 0;
-#else
+	#else
 		const bool advised = madvise(address, size, MADV_DONTNEED) == 0;
-#endif // __APPLE__
+	#endif // __APPLE__
 
 		return mprotect(address, size, PROT_NONE) == 0 && advised;
 	}
@@ -62,3 +64,5 @@ namespace ember::virtual_memory
 		return munmap(address, size) == 0;
 	}
 }
+
+#endif // __unix__ || __APPLE__
