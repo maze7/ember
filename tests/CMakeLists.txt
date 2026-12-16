@@ -27,9 +27,11 @@ function(ember_add_tests module)
 		${arg_SOURCES}
 		"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/support/main.cpp")
 
-	# Lets a test write #include "support/death.h".
+	# Lets a test write #include "support/death.h", and include a module's
+	# private headers, such as "jobs/fiber.h".
 	target_include_directories(${target} PRIVATE
-		"${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
+		"${CMAKE_CURRENT_FUNCTION_LIST_DIR}"
+		"${Ember_SOURCE_DIR}/src")
 	target_link_libraries(${target} PRIVATE Ember::${module} GTest::gtest)
 	ember_apply_warnings(${target})
 
@@ -44,4 +46,5 @@ ember_add_tests(Core
 	SOURCES
 		memory/alignment_tests.cpp
 		memory/virtual_memory_tests.cpp
+		jobs/fiber_tests.cpp
 )

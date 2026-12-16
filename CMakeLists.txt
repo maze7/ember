@@ -5,6 +5,12 @@ project(Ember
   DESCRIPTION "Ember game engine"
   LANGUAGES C CXX)
 
+# Fiber context switches are assembly everywhere except Windows, which has
+# fibers of its own and whose compiler cannot assemble these files.
+if (NOT MSVC)
+  enable_language(ASM)
+endif()
+
 # Extensions off gives us -std=c++20 instead of -std=gnu++20, so code that
 # compiles on one toolchain is much less likely to break on another.
 set(CMAKE_CXX_EXTENSIONS OFF)

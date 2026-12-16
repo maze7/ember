@@ -34,6 +34,20 @@
 	#define EMBER_MEMORY_TRACKING 0
 #endif
 
+// AddressSanitizer keeps its own picture of the stack and the heap. Code that switches stacks or
+// recycles memory by hand checks this to keep that picture accurate.
+#if defined(__SANITIZE_ADDRESS__)
+	#define EMBER_ASAN_ENABLED 1
+#elif defined(__has_feature)
+	#if __has_feature(address_sanitizer)
+		#define EMBER_ASAN_ENABLED 1
+	#endif
+#endif
+
+#if !defined(EMBER_ASAN_ENABLED)
+	#define EMBER_ASAN_ENABLED 0
+#endif
+
 namespace ember
 {
 	// Reports to stderr without requiring the logger. Only message may be null.

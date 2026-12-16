@@ -3,6 +3,7 @@ ember_add_module(Core)
 add_subdirectory(core)
 add_subdirectory(memory)
 add_subdirectory(containers)
+add_subdirectory(jobs)
 
 # Optional modules get added here behind their EMBER_ENABLE_* option once
 # their directories exist.
